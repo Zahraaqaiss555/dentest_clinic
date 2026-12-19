@@ -1,0 +1,51 @@
+<UserControl x:Class="DentistClinic.WpfUI.Views.AppointmentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.45*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource ClinicCardStyle}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="جدول المواعيد اليومي" FontSize="17" FontWeight="Bold" DockPanel.Dock="Right" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                        <DatePicker SelectedDate="{Binding SelectedDate}" Width="155" Margin="0,0,8,0" />
+                        <Button Content="+ حجز موعد جديد" Command="{Binding BookNewAppointmentCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding ConflictWarning}" Foreground="#DC2626" FontWeight="Bold" Margin="0,6,0,0" />
+
+                <DataGrid ItemsSource="{Binding TodayAppointments}" SelectedItem="{Binding SelectedAppointment}"
+                          AutoGenerateColumns="False" IsReadOnly="True" RowHeight="44" GridLinesVisibility="Horizontal" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="الساعة" Binding="{Binding AppointmentDateTime, StringFormat='hh:mm tt'}" Width="0.8*" />
+                        <DataGridTextColumn Header="المريض" Binding="{Binding Notes}" Width="1.2*" />
+                        <DataGridTextColumn Header="نوع الإجراء" Binding="{Binding ProcedureType}" Width="1.2*" />
+                        <DataGridTextColumn Header="المدة (د)" Binding="{Binding DurationMinutes}" Width="0.6*" />
+                        <DataGridTextColumn Header="الحالة" Binding="{Binding Status}" Width="0.9*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource ClinicCardStyle}">
+            <StackPanel>
+                <TextBlock Text="تفاصيل الموعد والتذكير" FontSize="17" FontWeight="Bold" Margin="0,0,0,12" />
+                <TextBlock Text="{Binding SelectedAppointment.Notes, StringFormat='المريض: {0}'}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding SelectedAppointment.AppointmentDateTime, StringFormat='الوقت: {0:hh:mm tt}'}" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding SelectedAppointment.ProcedureType, StringFormat='نوع الإجراء: {0}'}" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding SelectedAppointment.Status, StringFormat='الحالة الحالية: {0}'}" Margin="0,0,0,18" />
+
+                <Button Content="📲 إرسال تذكير (واتساب)" Command="{Binding SendWhatsAppReminderCommand}"
+                        Background="#16A34A" Foreground="White" FontWeight="Bold" Padding="14,10" Margin="0,0,0,10" Cursor="Hand" />
+                <Button Content="إلغاء الموعد" Command="{Binding CancelAppointmentCommand}"
+                        Background="#EF4444" Foreground="White" FontWeight="Bold" Padding="14,10" Cursor="Hand" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,24 @@
+<Window x:Class="DentistClinic.WpfUI.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="تسجيل الدخول - نظام عيادتي"
+        Height="380" Width="430" WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize" FlowDirection="RightToLeft" Background="#F4F7FA">
+    <Border Margin="22" Background="White" CornerRadius="14" Padding="24" BorderBrush="#E2E8F0" BorderThickness="1">
+        <StackPanel>
+            <TextBlock Text="عيادتي لطب الأسنان" FontSize="22" FontWeight="Bold" Foreground="#0D9488" HorizontalAlignment="Center" />
+            <TextBlock Text="تسجيل دخول الكادر الطبي والسكرتارية" FontSize="12.5" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,4,0,18" />
+
+            <TextBlock Text="اسم المستخدم:" FontWeight="SemiBold" />
+            <TextBox x:Name="TxtUsername" Text="admin" Padding="8" Margin="0,4,0,10" />
+
+            <TextBlock Text="كلمة المرور:" FontWeight="SemiBold" />
+            <PasswordBox x:Name="TxtPassword" Padding="8" Margin="0,4,0,8" />
+
+            <TextBlock x:Name="TxtError" Foreground="#DC2626" FontSize="12" Margin="0,0,0,8" />
+            <TextBlock Text="حسابات افتراضية: admin | doctor | secretary (كلمة المرور: 1234)" FontSize="11" Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+            <Button Content="دخول للنظام" Click="Login_Click" Style="{StaticResource PrimaryButtonStyle}" Height="40" />
+        </StackPanel>
+    </Border>
+</Window>

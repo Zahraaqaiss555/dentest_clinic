@@ -1,0 +1,63 @@
+<Window x:Class="DentistClinic.WpfUI.Views.PatientEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="بيانات المريض والملف الطبي"
+        Height="530" Width="540" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" FlowDirection="RightToLeft" Background="#F8FAFC">
+    <Border Margin="16" Background="White" CornerRadius="12" Padding="20" BorderBrush="#E2E8F0" BorderThickness="1">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="بيانات المريض والتاريخ المرضي" FontSize="18" FontWeight="Bold" Foreground="#0D9488" Margin="0,0,0,12" />
+
+                <UniformGrid Columns="2" Margin="0,0,0,8">
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Text="رقم الملف:" FontWeight="SemiBold" />
+                        <TextBox x:Name="TxtFileNumber" Padding="7" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Margin="6,0,0,0">
+                        <TextBlock Text="الجنس:" FontWeight="SemiBold" />
+                        <ComboBox x:Name="CmbGender" Padding="6" Margin="0,4,0,0" SelectedIndex="0">
+                            <ComboBoxItem Content="ذكر" />
+                            <ComboBoxItem Content="أنثى" />
+                        </ComboBox>
+                    </StackPanel>
+                </UniformGrid>
+
+                <TextBlock Text="الاسم الكامل:" FontWeight="SemiBold" />
+                <TextBox x:Name="TxtFullName" Padding="7" Margin="0,4,0,8" />
+
+                <UniformGrid Columns="2" Margin="0,0,0,8">
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Text="رقم الهاتف:" FontWeight="SemiBold" />
+                        <TextBox x:Name="TxtPhone" Padding="7" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Margin="6,0,0,0">
+                        <TextBlock Text="تاريخ الميلاد:" FontWeight="SemiBold" />
+                        <DatePicker x:Name="DtpDob" Margin="0,4,0,0" />
+                    </StackPanel>
+                </UniformGrid>
+
+                <Border Background="#FEF2F2" CornerRadius="8" Padding="10" Margin="0,6,0,10">
+                    <StackPanel>
+                        <TextBlock Text="التنبيهات الطبية الحرجة (Medical Alerts):" FontWeight="Bold" Foreground="#DC2626" Margin="0,0,0,6" />
+                        <WrapPanel>
+                            <CheckBox x:Name="ChkDiabetes" Content="السكري" Margin="0,0,14,4" />
+                            <CheckBox x:Name="ChkHypertension" Content="ارتفاع ضغط الدم" Margin="0,0,14,4" />
+                            <CheckBox x:Name="ChkBleeding" Content="سيولة الدم" Margin="0,0,14,4" />
+                        </WrapPanel>
+                        <TextBlock Text="حساسية الأدوية أو التخدير:" Margin="0,6,0,2" />
+                        <TextBox x:Name="TxtAllergies" Padding="6" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="ملاحظات طبية إضافية:" FontWeight="SemiBold" />
+                <TextBox x:Name="TxtMedicalNotes" Height="54" TextWrapping="Wrap" Padding="6" Margin="0,4,0,14" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="إلغاء" Click="Cancel_Click" Padding="16,8" Margin="0,0,8,0" />
+                    <Button Content="حفظ بيانات المريض" Click="Save_Click" Style="{StaticResource PrimaryButtonStyle}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</Window>

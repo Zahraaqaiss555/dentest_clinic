@@ -1,0 +1,93 @@
+<UserControl x:Class="DentistClinic.WpfUI.Views.BillingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.45*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+
+        <TabControl Grid.Column="0" Background="Transparent" BorderThickness="0">
+            <TabItem Header="الفواتير والدفعات المالية" Padding="12,6">
+                <Border Style="{StaticResource ClinicCardStyle}" Margin="0,8,0,0">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <TextBlock Text="الفواتير والدفعات المالية" FontSize="17" FontWeight="Bold" DockPanel.Dock="Right" VerticalAlignment="Center" />
+                            <Button Content="+ فاتورة جديدة / قبض دفعة" Command="{Binding OpenNewPaymentCommand}" Style="{StaticResource PrimaryButtonStyle}" DockPanel.Dock="Left" />
+                        </DockPanel>
+                        <DataGrid ItemsSource="{Binding Payments}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="40" BorderThickness="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="1*" />
+                                <DataGridTextColumn Header="رقم المريض" Binding="{Binding PatientId}" Width="0.8*" />
+                                <DataGridTextColumn Header="التاريخ" Binding="{Binding PaymentDate, StringFormat='yyyy/MM/dd'}" Width="1*" />
+                                <DataGridTextColumn Header="المبلغ" Binding="{Binding AmountPaid, StringFormat='{}{0:N0} د.ع'}" Width="1*" />
+                                <DataGridTextColumn Header="الحالة / ملاحظات" Binding="{Binding Notes}" Width="1.2*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="سجل الأقساط وأعمار الديون" Padding="12,6">
+                <Border Style="{StaticResource ClinicCardStyle}" Margin="0,8,0,0">
+                    <DataGrid ItemsSource="{Binding InstallmentAgingItems}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="42" BorderThickness="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="المريض" Binding="{Binding PatientName}" Width="1.2*" />
+                            <DataGridTextColumn Header="خطة العلاج" Binding="{Binding PlanTitle}" Width="1.1*" />
+                            <DataGridTextColumn Header="الاستحقاق" Binding="{Binding DueDate, StringFormat='yyyy/MM/dd'}" Width="0.8*" />
+                            <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, StringFormat='{}{0:N0}'}" Width="0.8*" />
+                            <DataGridTextColumn Header="أيام التأخير" Binding="{Binding DaysOverdue}" Width="0.6*" />
+                            <DataGridTextColumn Header="التصنيف" Binding="{Binding AgingCategory}" Width="0.9*" />
+                            <DataGridTemplateColumn Header="واتساب" Width="0.9*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="تذكير قسط"
+                                                Command="{Binding DataContext.SendInstallmentWhatsAppReminderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Background="#16A34A" Foreground="White" Padding="8,4" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <Border Grid.Column="2" Style="{StaticResource ClinicCardStyle}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="الخلاصة المالية لليوم" FontSize="17" FontWeight="Bold" Margin="0,0,0,12" />
+
+                    <Border Background="#16A34A" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding TodayReceipts, StringFormat='إجمالي المقبوضات اليوم: {0:N0} د.ع'}" Foreground="White" FontWeight="Bold" />
+                    </Border>
+                    <Border Background="#EF4444" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding TodayExpenses, StringFormat='المصروفات اليوم: {0:N0} د.ع'}" Foreground="White" FontWeight="Bold" />
+                    </Border>
+                    <Border Background="#2563EB" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding NetCashboxToday, StringFormat='صافي صندوق اليوم: {0:N0} د.ع'}" Foreground="White" FontWeight="Bold" />
+                    </Border>
+                    <Border Background="#F59E0B" CornerRadius="10" Padding="12" Margin="0,0,0,16">
+                        <TextBlock Text="{Binding TotalOutstandingDebt, StringFormat='إجمالي الديون المستحقة: {0:N0} د.ع'}" Foreground="White" FontWeight="Bold" />
+                    </Border>
+
+                    <TextBlock Text="تسجيل مصروف سريع:" FontWeight="Bold" Margin="0,0,0,8" />
+                    <TextBox Text="{Binding QuickExpenseCategory}" Padding="6" Margin="0,0,0,6" />
+                    <TextBox Text="{Binding QuickExpenseAmount}" Padding="6" Margin="0,0,0,8" />
+
+                    <UniformGrid Columns="2" Margin="0,0,0,10">
+                        <Button Content="شراء كمامات وبنج" Command="{Binding AddQuickExpenseCommand}" CommandParameter="شراء كمامات وبنج" Margin="2" Padding="6" />
+                        <Button Content="كهرباء ومولد" Command="{Binding AddQuickExpenseCommand}" CommandParameter="كهرباء" Margin="2" Padding="6" />
+                        <Button Content="أجور معمل" Command="{Binding AddQuickExpenseCommand}" CommandParameter="أجور معمل" Margin="2" Padding="6" />
+                        <Button Content="+ تسجيل مصروف" Command="{Binding AddQuickExpenseCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="2" Padding="6" />
+                    </UniformGrid>
+
+                    <Button Content="🖨️ طباعة تقرير الإغلاق اليومي" Command="{Binding PrintDailyClosingReportCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,6,0,6" />
+                    <Button Content="تصدير البيانات إلى Excel" Command="{Binding ExportToExcelCommand}" Padding="10,9" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

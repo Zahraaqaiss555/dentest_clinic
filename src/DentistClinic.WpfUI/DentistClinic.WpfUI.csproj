@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <LangVersion>12.0</LangVersion>
+    <AssemblyName>DentistClinic</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DentistClinic.Application\DentistClinic.Application.csproj" />
+    <ProjectReference Include="..\DentistClinic.Domain\DentistClinic.Domain.csproj" />
+    <ProjectReference Include="..\DentistClinic.Infrastructure\DentistClinic.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

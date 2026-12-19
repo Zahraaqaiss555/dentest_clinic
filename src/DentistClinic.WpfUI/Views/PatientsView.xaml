@@ -1,0 +1,87 @@
+<UserControl x:Class="DentistClinic.WpfUI.Views.PatientsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:DentistClinic.WpfUI.Controls">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.45*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- سجل المرضى والبحث الفوري -->
+        <Border Grid.Column="0" Style="{StaticResource ClinicCardStyle}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="سجل المرضى والملف الطبي" FontSize="17" FontWeight="Bold" DockPanel.Dock="Right" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="240" Padding="8,6" Margin="0,0,8,0" />
+                        <Button Content="+ إضافة مريض جديد" Command="{Binding AddNewPatientCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" Foreground="{StaticResource PrimaryBrush}" Margin="0,8,0,0" />
+
+                <DataGrid ItemsSource="{Binding Patients}" SelectedItem="{Binding SelectedPatient}"
+                          AutoGenerateColumns="False" IsReadOnly="True" RowHeight="40" GridLinesVisibility="Horizontal" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="رقم الملف" Binding="{Binding FileNumber}" Width="0.7*" />
+                        <DataGridTextColumn Header="الاسم الكامل" Binding="{Binding FullName}" Width="1.4*" />
+                        <DataGridTextColumn Header="الهاتف" Binding="{Binding PhoneNumber}" Width="1*" />
+                        <DataGridTextColumn Header="الجنس" Binding="{Binding Gender}" Width="0.6*" />
+                        <DataGridTextColumn Header="التاريخ المرضي" Binding="{Binding MedicalAlertNotes}" Width="1.4*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- لوحة المعاينة السريعة + مخطط الأسنان للمريض + الأشعة والأرشيف -->
+        <Border Grid.Column="2" Style="{StaticResource ClinicCardStyle}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="{Binding SelectedPatient.FullName, StringFormat='معاينة سريعة: {0}'}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" />
+
+                    <!-- شريط التنبيه الطبي الحرج -->
+                    <Border Background="{StaticResource AlertRedBgBrush}" CornerRadius="10" Padding="12" Margin="0,0,0,10">
+                        <TextBlock Text="{Binding SelectedPatient.MedicalAlertNotes, FallbackValue='لا توجد أمراض مزمنة مسجلة'}"
+                                   Foreground="{StaticResource AlertRedFgBrush}" FontWeight="Bold" TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- الحصيلة المالية السريعة -->
+                    <Border Background="{StaticResource InfoBlueBgBrush}" CornerRadius="8" Padding="9" Margin="0,0,0,5">
+                        <TextBlock Text="{Binding SelectedTotalCost, StringFormat='إجمالي التكلفة: {0:N0} د.ع'}" Foreground="{StaticResource InfoBlueFgBrush}" FontWeight="Bold" />
+                    </Border>
+                    <Border Background="{StaticResource SuccessGreenBgBrush}" CornerRadius="8" Padding="9" Margin="0,0,0,5">
+                        <TextBlock Text="{Binding SelectedPaidAmount, StringFormat='المدفوع: {0:N0} د.ع'}" Foreground="{StaticResource SuccessGreenFgBrush}" FontWeight="Bold" />
+                    </Border>
+                    <Border Background="{StaticResource AlertRedBgBrush}" CornerRadius="8" Padding="9" Margin="0,0,0,10">
+                        <TextBlock Text="{Binding SelectedRemainingAmount, StringFormat='المتبقي (أقساط): {0:N0} د.ع'}" Foreground="{StaticResource AlertRedFgBrush}" FontWeight="Bold" />
+                    </Border>
+
+                    <TextBlock Text="آخر الملاحظات السريرية:" FontWeight="Bold" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding LastClinicalNote}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                    <!-- مخطط الأسنان التفاعلي داخل ملف المريض -->
+                    <TextBlock Text="مخطط الأسنان التفاعلي (انقر لتوثيق جلسة):" FontWeight="Bold" Margin="0,0,0,6" />
+                    <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="6" Margin="0,0,0,10">
+                        <controls:OdontogramControl Treatments="{Binding SelectedPatientTeeth}"
+                                                    ToothClicked="PatientOdontogram_ToothClicked"
+                                                    ToothDoubleClicked="PatientOdontogram_ToothDoubleClicked" />
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="+ إدراج أشعة (بالمسار)" Command="{Binding AddXRayImageCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+                        <Button Content="حذف ناعم" Command="{Binding SoftDeletePatientCommand}" CommandParameter="{Binding SelectedPatient}"
+                                IsEnabled="{Binding CanSoftDelete}" Padding="12,8" />
+                    </StackPanel>
+
+                    <TextBlock Text="أرشيف صور الأشعة (انقر مرتين للتكبير والمقارنة):" FontWeight="Bold" Margin="0,4,0,4" />
+                    <ListBox ItemsSource="{Binding SelectedPatientXrays}" MaxHeight="95" MouseDoubleClick="XRayList_MouseDoubleClick" DisplayMemberPath="XrayType" />
+
+                    <TextBlock Text="أرشيف النظام السابق (للقراءة فقط):" FontWeight="Bold" Margin="0,8,0,4" />
+                    <ListBox ItemsSource="{Binding SelectedLegacyArchives}" MaxHeight="75" DisplayMemberPath="LegacyDetailsJson" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

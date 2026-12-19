@@ -1,0 +1,137 @@
+<UserControl x:Class="DentistClinic.WpfUI.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.5*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+
+        <TabControl Grid.Column="0" Background="Transparent" BorderThickness="0">
+            <TabItem Header="النسخ الاحتياطي والأمان (3-2-1)" Padding="12,6">
+                <Border Style="{StaticResource ClinicCardStyle}" Margin="0,10,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="النسخ الاحتياطي التلقائي وقاعدة البيانات" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" />
+                            <TextBlock Text="مسار حفظ النسخ الاحتياطية (معزول عن القرص C):" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding BackupPath}" Padding="7" Margin="0,4,0,8" />
+
+                            <TextBlock Text="مسار حفظ صور الأشعة (ClinicMedia):" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding MediaPath}" Padding="7" Margin="0,4,0,10" />
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Button Content="إنشاء نسخة احتياطية الآن (Backup Now)" Command="{Binding CreateManualBackupCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+                                <Button Content="استعادة بيانات العيادة بعد الفرمتة (1-Click)" Command="{Binding OneClickRestoreCommand}" Padding="12,8" />
+                            </StackPanel>
+
+                            <TextBlock Text="النسخ السحابي عبر بوت تليجرام للطبيب:" FontWeight="Bold" Margin="0,4,0,6" />
+                            <UniformGrid Columns="2" Margin="0,0,0,10">
+                                <StackPanel Margin="0,0,6,0">
+                                    <TextBlock Text="Telegram Bot Token:" FontSize="12" />
+                                    <TextBox Text="{Binding TelegramToken}" Padding="6" />
+                                </StackPanel>
+                                <StackPanel Margin="6,0,0,0">
+                                    <TextBlock Text="Telegram Chat ID:" FontSize="12" />
+                                    <TextBox Text="{Binding TelegramChatId}" Padding="6" />
+                                </StackPanel>
+                            </UniformGrid>
+
+                            <TextBlock Text="إعدادات العيادة الأساسية" FontSize="16" FontWeight="Bold" Margin="0,4,0,6" />
+                            <TextBox Text="{Binding ClinicName}" Padding="6" Margin="0,0,0,6" />
+                            <TextBox Text="{Binding ClinicPhone}" Padding="6" Margin="0,0,0,6" />
+                            <TextBox Text="{Binding ClinicAddress}" Padding="6" Margin="0,0,0,10" />
+                            <Button Content="حفظ جميع الإعدادات" Command="{Binding SaveClinicSettingsCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" />
+
+                            <TextBlock Text="{Binding OperationFeedback}" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" Margin="0,10,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="استيراد Excel الذكي (ETL)" Padding="12,6">
+                <Border Style="{StaticResource ClinicCardStyle}" Margin="0,10,0,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock Text="ترحيل بيانات النظام السابق (Visual Column Mapping)" FontSize="16.5" FontWeight="Bold" Margin="0,0,0,10" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Button Content="اختيار ملف Excel / CSV" Command="{Binding BrowseAndReadExcelHeadersCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+                                <Button Content="معاينة وتنظيف البيانات" Command="{Binding PreviewExcelMigrationCommand}" Padding="12,8" Margin="0,0,8,0" />
+                                <Button Content="تنفيذ الاستيراد الذري (SqlBulkCopy)" Command="{Binding ExecuteBulkImportCommand}" Background="#2563EB" Foreground="White" Padding="12,8" />
+                            </StackPanel>
+                            <UniformGrid Columns="3" Margin="0,0,0,10">
+                                <StackPanel Margin="0,0,6,0">
+                                    <TextBlock Text="عمود الاسم:" FontSize="12" />
+                                    <ComboBox ItemsSource="{Binding ExcelColumns}" SelectedItem="{Binding SelectedNameColumn}" />
+                                </StackPanel>
+                                <StackPanel Margin="3,0">
+                                    <TextBlock Text="عمود الهاتف:" FontSize="12" />
+                                    <ComboBox ItemsSource="{Binding ExcelColumns}" SelectedItem="{Binding SelectedPhoneColumn}" />
+                                </StackPanel>
+                                <StackPanel Margin="6,0,0,0">
+                                    <TextBlock Text="عمود الرصيد الافتتاحي:" FontSize="12" />
+                                    <ComboBox ItemsSource="{Binding ExcelColumns}" SelectedItem="{Binding SelectedBalanceColumn}" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+
+                        <DataGrid ItemsSource="{Binding MigrationPreviewRows}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="34">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="الاسم المنظف" Binding="{Binding FullName}" Width="1.2*" />
+                                <DataGridTextColumn Header="الهاتف الموحد" Binding="{Binding NormalizedPhone}" Width="1*" />
+                                <DataGridTextColumn Header="الرصيد المرحل" Binding="{Binding OpeningBalance, StringFormat='{}{0:N0}'}" Width="0.8*" />
+                                <DataGridCheckBoxColumn Header="صالح" Binding="{Binding IsValid}" Width="0.5*" />
+                                <DataGridTextColumn Header="ملاحظة الفحص" Binding="{Binding ValidationIssue}" Width="1.2*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="سلة المحذوفات (الحذف الناعم)" Padding="12,6">
+                <Border Style="{StaticResource ClinicCardStyle}" Margin="0,10,0,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="الملفات المحذوفة ناعماً (للاسترجاع الآمن):" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <Button Content="تحديث القائمة" Command="{Binding LoadRecycleBinCommand}" Padding="10,6" />
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding DeletedPatientsRecycleBin}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="38">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="رقم الملف" Binding="{Binding FileNumber}" Width="0.8*" />
+                                <DataGridTextColumn Header="اسم المريض" Binding="{Binding FullName}" Width="1.4*" />
+                                <DataGridTextColumn Header="الهاتف" Binding="{Binding PhoneNumber}" Width="1*" />
+                                <DataGridTemplateColumn Header="استعادة" Width="0.9*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="استعادة الملف"
+                                                    Command="{Binding DataContext.RestoreDeletedPatientCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource PrimaryButtonStyle}" Padding="8,4" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <!-- بطاقة الترخيص HWID والتحديثات عن بُعد -->
+        <Border Grid.Column="2" Style="{StaticResource ClinicCardStyle}">
+            <StackPanel>
+                <TextBlock Text="ترخيص النظام والحماية (HWID)" FontSize="17" FontWeight="Bold" Margin="0,0,0,12" />
+                <TextBlock Text="بصمة الجهاز الصلبة:" FontWeight="SemiBold" />
+                <TextBox Text="{Binding HardwareId}" IsReadOnly="True" FontFamily="Consolas" Background="#F1F5F9" Padding="8" Margin="0,4,0,10" />
+                <TextBlock Text="{Binding LicenseStatusText}" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                <TextBlock Text="إدخال مفتاح التفعيل (RSA-2048):" FontWeight="SemiBold" />
+                <TextBox Text="{Binding LicenseKeyInput}" Height="70" TextWrapping="Wrap" Padding="6" Margin="0,4,0,10" />
+                <Button Content="تفعيل الترخيص" Command="{Binding ActivateLicenseCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,16" />
+
+                <TextBlock Text="تحديثات النظام عن بُعد" FontSize="15.5" FontWeight="Bold" Margin="0,6,0,8" />
+                <Button Content="التحقق من وجود تحديثات" Command="{Binding CheckForRemoteUpdatesCommand}" Padding="12,9" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

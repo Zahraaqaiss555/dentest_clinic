@@ -1,0 +1,113 @@
+<Window x:Class="DentistClinic.WpfUI.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:DentistClinic.WpfUI.ViewModels"
+        xmlns:views="clr-namespace:DentistClinic.WpfUI.Views"
+        Title="عيادتي - نظام إدارة عيادات ومراكز طب الأسنان"
+        Height="780" Width="1340" MinHeight="680" MinWidth="1120"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource CanvasBgBrush}"
+        FlowDirection="RightToLeft" FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PatientsViewModel}">
+            <views:PatientsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AppointmentsViewModel}">
+            <views:AppointmentsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ClinicViewModel}">
+            <views:ClinicView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BillingViewModel}">
+            <views:BillingView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <views:SettingsView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- القائمة الجانبية اليمنى (RTL) -->
+        <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="0,0,1,0" Padding="16,20">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,22">
+                    <TextBlock Text="عيادتي" FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="نظام إدارة عيادة الأسنان" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom" Background="#F8FAFC" CornerRadius="10" Padding="10" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding CurrentUserDisplay}" FontWeight="SemiBold" FontSize="12.5" />
+                        <TextBlock Text="{Binding LicenseBannerText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,6" />
+                        <Button Content="تبديل المستخدم / تسجيل خروج" Command="{Binding SwitchUserCommand}" Padding="8,5" FontSize="11.5" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel>
+                    <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="🏠  الرئيسية" IsChecked="True"
+                                 Command="{Binding NavigateCommand}" CommandParameter="Dashboard" />
+                    <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="👥  المرضى"
+                                 Command="{Binding NavigateCommand}" CommandParameter="Patients" />
+                    <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="📅  المواعيد"
+                                 Command="{Binding NavigateCommand}" CommandParameter="Appointments" />
+                    <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="🏥  العيادة"
+                                 Command="{Binding NavigateCommand}" CommandParameter="Clinic" />
+                    <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="🧾  الفواتير"
+                                 Command="{Binding NavigateCommand}" CommandParameter="Billing" />
+                    <RadioButton Style="{StaticResource SidebarNavButtonStyle}" Content="⚙️  الإعدادات"
+                                 IsEnabled="{Binding CanAccessSettings}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="Settings" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- منطقة المحتوى الرئيسية -->
+        <Grid Grid.Column="1" Margin="20,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- شريط علوي للبحث والمؤشرات -->
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="White" CornerRadius="10" BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1" MaxWidth="460" HorizontalAlignment="Left" Padding="10,6">
+                    <DockPanel Width="420">
+                        <Button DockPanel.Dock="Right" Content="بحث" Command="{Binding ExecuteGlobalSearchCommand}" Style="{StaticResource PrimaryButtonStyle}" Padding="12,5" />
+                        <TextBox Text="{Binding GlobalSearchQuery, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" VerticalContentAlignment="Center" FontSize="13.5" />
+                    </DockPanel>
+                </Border>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="White" CornerRadius="10" BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1" Padding="12,7" Margin="6,0">
+                        <TextBlock Text="🔔 التنبيهات الذكية نشطة" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- شريط تحذير القراءة فقط عند انتهاء التجربة أو تلاعب الساعة -->
+            <Border Grid.Row="1" Background="{StaticResource AlertRedBgBrush}" CornerRadius="10" Padding="12,8" Margin="0,0,0,12"
+                    Visibility="{Binding IsReadOnlyMode, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding LicenseBannerText}" Foreground="{StaticResource AlertRedFgBrush}" FontWeight="Bold" />
+            </Border>
+
+            <!-- الشاشة النشطة -->
+            <ContentControl Grid.Row="2" Content="{Binding CurrentViewModel}" />
+        </Grid>
+    </Grid>
+</Window>
